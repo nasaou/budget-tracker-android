@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="income_color">#66BB6A</color>
+    <color name="expense_color">#EF5350</color>
+    <color name="divider_color">#1FFFFFFF</color>
+    <color name="avatar_bg">#4F378B</color>
+    <color name="avatar_tint">#EADDFF</color>
+    <color name="badge_bg">#1B5E20</color>
+    <color name="badge_text">#A5D6A7</color>
+</resources>

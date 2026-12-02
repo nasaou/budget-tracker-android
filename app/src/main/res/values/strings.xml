@@ -1,0 +1,73 @@
+<resources>
+    <string name="app_name">Budget Tracker</string>
+
+    <string name="login_title">Budget Tracker</string>
+    <string name="login_subtitle">Sign in to manage your offline budget</string>
+    <string name="demo_hint">Demo account: demo / demo1234</string>
+    <string name="hint_username">Username</string>
+    <string name="hint_password">Password</string>
+    <string name="btn_login">Login</string>
+    <string name="error_empty_credentials">Please enter both username and password.</string>
+    <string name="error_invalid_credentials">Invalid username or password.</string>
+
+    <string name="balance_title">Current Balance</string>
+    <string name="btn_add_transaction">Add Transaction</string>
+    <string name="btn_view_transactions">View Transactions</string>
+    <string name="btn_view_summary">Category Summary</string>
+    <string name="btn_manage_categories">Manage Categories</string>
+    <string name="btn_logout">Logout</string>
+    <string name="recent_transactions_title">Recent Transactions</string>
+    <string name="btn_see_all">See all</string>
+    <string name="empty_recent_transactions">No transactions yet. Tap Add Transaction to start.</string>
+
+    <string name="title_add_transaction">Add Transaction</string>
+    <string name="label_amount">Amount</string>
+    <string name="hint_amount">0.00</string>
+    <string name="label_description">Label</string>
+    <string name="hint_description">e.g., Groceries, Salary</string>
+    <string name="label_type">Type</string>
+    <string name="type_expense">Expense</string>
+    <string name="type_income">Income</string>
+    <string name="label_category">Category</string>
+    <string name="btn_manage_short">Manage</string>
+    <string name="btn_save">Save</string>
+    <string name="error_empty_label">Please enter a label.</string>
+    <string name="error_invalid_amount">Please enter a valid positive amount.</string>
+
+    <string name="numpad_clear">C</string>
+    <string name="numpad_backspace">⌫</string>
+    <string name="numpad_done">Done</string>
+    <string name="numpad_dot">.</string>
+
+    <string name="title_transactions">Transactions</string>
+    <string name="empty_transactions">No transactions yet.</string>
+
+    <string name="title_summary">Expense Summary</string>
+    <string name="summary_subtitle">Expenses per category</string>
+    <string name="empty_summary">No expenses recorded yet.</string>
+    <string name="summary_total_expenses">Total Expenses: %1$s</string>
+
+    <string name="title_categories">Predefined Categories</string>
+    <string name="hint_new_category">New category (e.g., Health, Coffee)</string>
+    <string name="btn_add_category">Add</string>
+    <string name="error_empty_category">Please enter a category name.</string>
+    <string name="error_duplicate_category">This category already exists.</string>
+    <string name="badge_default_category">Default</string>
+    <string name="btn_delete_category">Delete</string>
+
+    <string name="title_account">Account</string>
+    <string name="btn_account">Account</string>
+    <string name="account_display_name">Demo User</string>
+    <string name="account_handle_format">\@%1$s</string>
+    <string name="account_badge_offline">Offline Mode</string>
+    <string name="account_section_overview">Overview</string>
+    <string name="account_stat_transactions">Transactions</string>
+    <string name="account_stat_categories">Categories</string>
+    <string name="account_section_details">Details</string>
+    <string name="account_detail_balance">Current balance</string>
+    <string name="account_detail_storage">Storage</string>
+    <string name="account_detail_storage_value">On-device SQLite</string>
+    <string name="account_detail_credentials">Demo login</string>
+    <string name="account_detail_credentials_value">demo / demo1234</string>
+    <string name="account_logout_note">Signing out locks the app. Your transactions stay saved locally.</string>
+</resources>
