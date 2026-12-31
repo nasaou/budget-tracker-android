@@ -17,7 +17,27 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class TransactionAdapter extends RecyclerView.Adapter<TransactionAdapter.ViewHolder> {
+    /** Tapping a row: used by the list screen to open the edit form. */
+    public interface OnTransactionClickListener {
+        void onTransactionClick(Transaction transaction);
+    }
+
+    /** Holding a row: used by the list screen to ask before deleting. */
+    public interface OnTransactionLongClickListener {
+        void onTransactionLongClick(Transaction transaction);
+    }
+
     private final List<Transaction> items = new ArrayList<>();
+    private OnTransactionClickListener clickListener;
+    private OnTransactionLongClickListener longClickListener;
+
+    public void setOnTransactionClickListener(OnTransactionClickListener listener) {
+        this.clickListener = listener;
+    }
+
+    public void setOnTransactionLongClickListener(OnTransactionLongClickListener listener) {
+        this.longClickListener = listener;
+    }
 
     public void submitList(List<Transaction> transactions) {
         items.clear();
@@ -49,6 +69,16 @@ public class TransactionAdapter extends RecyclerView.Adapter<TransactionAdapter.
         holder.amountText.setTextColor(
                 ContextCompat.getColor(holder.itemView.getContext(), colorRes)
         );
+
+        holder.itemView.setOnClickListener(clickListener == null
+                ? null
+                : v -> clickListener.onTransactionClick(transaction));
+        holder.itemView.setOnLongClickListener(longClickListener == null
+                ? null
+                : v -> {
+                    longClickListener.onTransactionLongClick(transaction);
+                    return true;
+                });
     }
 
     @Override

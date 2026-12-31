@@ -12,6 +12,8 @@ An offline Android budget tracker written in Java for the Mobile module class pr
    - Validates positive numeric amounts and non-empty labels before saving to SQLite.
 3. **`TransactionListActivity`**
    - Scrollable list of all recorded transactions, ordered newest first, displaying label, category, and signed amount.
+   - **Tap** a transaction to edit it: the add form opens pre-filled (type, amount, label, category) and saving updates that row in place, keeping its original date.
+   - **Hold** a transaction to delete it after a confirmation dialog. The list and every total update as soon as you come back.
 4. **`SummaryActivity`**
    - Displays expense totals grouped by category along with the overall expense total.
 5. **`CategoriesActivity`**
@@ -33,7 +35,7 @@ Single Gradle module (`app`) structured with Clean Architecture principles and m
 - `com.example.aura.domain` (pure Java, no `android.*` imports)
   - `model`: `Transaction`, `TransactionType`, `Category`
   - `repository`: `TransactionRepository`, `CategoryRepository`, `SessionRepository`
-  - `usecase`: `AddTransaction`, `GetTransactions`, `GetBalance`, `GetCategoryTotals`, `GetCategories`, `AddCategory`, `DeleteCategory`, `Login`, `Logout`, `IsLoggedIn`
+  - `usecase`: `AddTransaction`, `UpdateTransaction`, `DeleteTransaction`, `GetTransactionById`, `GetTransactions`, `GetBalance`, `GetCategoryTotals`, `GetCategories`, `AddCategory`, `DeleteCategory`, `Login`, `Logout`, `IsLoggedIn`
 - `com.example.aura.data`
   - `local`: `AppDatabase` (`SQLiteOpenHelper`), `TransactionDao`, `CategoryDao`, `SessionStorage` (`SharedPreferences`)
   - `repository`: `TransactionRepositoryImpl`, `CategoryRepositoryImpl`, `SessionRepositoryImpl`

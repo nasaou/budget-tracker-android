@@ -2,7 +2,8 @@ name: Build APK
 
 on:
   push:
-    branches: [ main ]
+    # Every branch, so feature work can be built without pushing to main first.
+    branches: [ '**' ]
   workflow_dispatch:
 
 jobs:
@@ -17,6 +18,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+
+      - name: Run unit tests
+        run: |
+          chmod +x ./gradlew
+          ./gradlew testDebugUnitTest --no-daemon --stacktrace
 
       - name: Build the debug APK
         run: |

@@ -20,13 +20,58 @@ public class TransactionDao {
 
     public void insert(Transaction transaction) {
         SQLiteDatabase db = database.getWritableDatabase();
-        ContentValues values = new ContentValues();
-        values.put(AppDatabase.COL_AMOUNT, transaction.getAmount());
-        values.put(AppDatabase.COL_LABEL, transaction.getLabel());
-        values.put(AppDatabase.COL_CATEGORY, transaction.getCategory().getName());
-        values.put(AppDatabase.COL_TYPE, transaction.getType().name());
-        values.put(AppDatabase.COL_TIMESTAMP, transaction.getTimestamp());
-        db.insertOrThrow(AppDatabase.TABLE_TRANSACTIONS, null, values);
+        db.insertOrThrow(AppDatabase.TABLE_TRANSACTIONS, null, toValues(transaction));
+    }
+
+    /**
+     * Overwrites the stored row that has the same id. Throws when that row is gone,
+     * so an edit made on a stale screen never silently does nothing.
+     */
+    public void update(Transaction transaction) {
+        SQLiteDatabase db = database.getWritableDatabase();
+        int updatedRows = db.update(
+                AppDatabase.TABLE_TRANSACTIONS,
+                toValues(transaction),
+                AppDatabase.COL_ID + " = ?",
+                new String[]{String.valueOf(transaction.getId())}
+        );
+        if (updatedRows == 0) {
+            throw new IllegalStateException("Transaction " + transaction.getId() + " no longer exists.");
+        }
+    }
+
+    /**
+     * Returns true only when a row was actually removed, so callers can tell a real
+     * delete from an id that was already gone.
+     */
+    public boolean deleteById(long transactionId) {
+        SQLiteDatabase db = database.getWritableDatabase();
+        int deletedRows = db.delete(
+                AppDatabase.TABLE_TRANSACTIONS,
+                AppDatabase.COL_ID + " = ?",
+                new String[]{String.valueOf(transactionId)}
+        );
+        return deletedRows > 0;
+    }
+
+    /** Returns null when no transaction has this id. */
+    public Transaction findById(long transactionId) {
+        SQLiteDatabase db = database.getReadableDatabase();
+        try (Cursor cursor = db.query(
+                AppDatabase.TABLE_TRANSACTIONS,
+                null,
+                AppDatabase.COL_ID + " = ?",
+                new String[]{String.valueOf(transactionId)},
+                null,
+                null,
+                null,
+                "1"
+        )) {
+            if (!cursor.moveToFirst()) {
+                return null;
+            }
+            return readTransaction(cursor);
+        }
     }
 
     public List<Transaction> getAllNewestFirst() {
@@ -42,24 +87,34 @@ public class TransactionDao {
                 null,
                 orderBy
         )) {
-            int idIndex = cursor.getColumnIndexOrThrow(AppDatabase.COL_ID);
-            int amountIndex = cursor.getColumnIndexOrThrow(AppDatabase.COL_AMOUNT);
-            int labelIndex = cursor.getColumnIndexOrThrow(AppDatabase.COL_LABEL);
-            int categoryIndex = cursor.getColumnIndexOrThrow(AppDatabase.COL_CATEGORY);
-            int typeIndex = cursor.getColumnIndexOrThrow(AppDatabase.COL_TYPE);
-            int timestampIndex = cursor.getColumnIndexOrThrow(AppDatabase.COL_TIMESTAMP);
-
             while (cursor.moveToNext()) {
-                long id = cursor.getLong(idIndex);
-                double amount = cursor.getDouble(amountIndex);
-                String label = cursor.getString(labelIndex);
-                Category category = Category.fromStoredValue(cursor.getString(categoryIndex));
-                TransactionType type = TransactionType.valueOf(cursor.getString(typeIndex));
-                long timestamp = cursor.getLong(timestampIndex);
-
-                results.add(new Transaction(id, amount, label, category, type, timestamp));
+                results.add(readTransaction(cursor));
             }
         }
         return results;
+    }
+
+    private ContentValues toValues(Transaction transaction) {
+        ContentValues values = new ContentValues();
+        values.put(AppDatabase.COL_AMOUNT, transaction.getAmount());
+        values.put(AppDatabase.COL_LABEL, transaction.getLabel());
+        values.put(AppDatabase.COL_CATEGORY, transaction.getCategory().getName());
+        values.put(AppDatabase.COL_TYPE, transaction.getType().name());
+        values.put(AppDatabase.COL_TIMESTAMP, transaction.getTimestamp());
+        return values;
+    }
+
+    private Transaction readTransaction(Cursor cursor) {
+        long id = cursor.getLong(cursor.getColumnIndexOrThrow(AppDatabase.COL_ID));
+        double amount = cursor.getDouble(cursor.getColumnIndexOrThrow(AppDatabase.COL_AMOUNT));
+        String label = cursor.getString(cursor.getColumnIndexOrThrow(AppDatabase.COL_LABEL));
+        Category category = Category.fromStoredValue(
+                cursor.getString(cursor.getColumnIndexOrThrow(AppDatabase.COL_CATEGORY))
+        );
+        TransactionType type = TransactionType.valueOf(
+                cursor.getString(cursor.getColumnIndexOrThrow(AppDatabase.COL_TYPE))
+        );
+        long timestamp = cursor.getLong(cursor.getColumnIndexOrThrow(AppDatabase.COL_TIMESTAMP));
+        return new Transaction(id, amount, label, category, type, timestamp);
     }
 }

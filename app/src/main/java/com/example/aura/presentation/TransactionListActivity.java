@@ -1,9 +1,11 @@
 package com.example.aura.presentation;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -47,6 +49,8 @@ public class TransactionListActivity extends AppCompatActivity {
         emptyText = findViewById(R.id.text_empty_transactions);
 
         adapter = new TransactionAdapter();
+        adapter.setOnTransactionClickListener(this::openEditForm);
+        adapter.setOnTransactionLongClickListener(this::confirmDelete);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         recyclerView.setAdapter(adapter);
     }
@@ -54,11 +58,33 @@ public class TransactionListActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        refreshList();
+    }
+
+    private void refreshList() {
         List<Transaction> transactions = appContainer.getTransactions.execute();
         adapter.submitList(transactions);
 
         boolean isEmpty = transactions.isEmpty();
         recyclerView.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
         emptyText.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
+    }
+
+    private void openEditForm(Transaction transaction) {
+        Intent intent = new Intent(this, AddTransactionActivity.class);
+        intent.putExtra(AddTransactionActivity.EXTRA_TRANSACTION_ID, transaction.getId());
+        startActivity(intent);
+    }
+
+    private void confirmDelete(Transaction transaction) {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.dialog_delete_title)
+                .setMessage(getString(R.string.dialog_delete_message, transaction.getLabel()))
+                .setNegativeButton(R.string.dialog_delete_cancel, null)
+                .setPositiveButton(R.string.dialog_delete_confirm, (dialog, which) -> {
+                    appContainer.deleteTransaction.execute(transaction.getId());
+                    refreshList();
+                })
+                .show();
     }
 }

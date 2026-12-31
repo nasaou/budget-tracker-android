@@ -15,16 +15,22 @@ import com.example.aura.domain.repository.TransactionRepository;
 import com.example.aura.domain.usecase.AddCategory;
 import com.example.aura.domain.usecase.AddTransaction;
 import com.example.aura.domain.usecase.DeleteCategory;
+import com.example.aura.domain.usecase.DeleteTransaction;
 import com.example.aura.domain.usecase.GetBalance;
 import com.example.aura.domain.usecase.GetCategories;
 import com.example.aura.domain.usecase.GetCategoryTotals;
+import com.example.aura.domain.usecase.GetTransactionById;
 import com.example.aura.domain.usecase.GetTransactions;
 import com.example.aura.domain.usecase.IsLoggedIn;
 import com.example.aura.domain.usecase.Login;
 import com.example.aura.domain.usecase.Logout;
+import com.example.aura.domain.usecase.UpdateTransaction;
 
 public class AppContainer {
     public final AddTransaction addTransaction;
+    public final UpdateTransaction updateTransaction;
+    public final DeleteTransaction deleteTransaction;
+    public final GetTransactionById getTransactionById;
     public final GetTransactions getTransactions;
     public final GetBalance getBalance;
     public final GetCategoryTotals getCategoryTotals;
@@ -46,6 +52,9 @@ public class AppContainer {
         SessionRepository sessionRepository = new SessionRepositoryImpl(sessionStorage);
 
         this.addTransaction = new AddTransaction(transactionRepository);
+        this.updateTransaction = new UpdateTransaction(transactionRepository);
+        this.deleteTransaction = new DeleteTransaction(transactionRepository);
+        this.getTransactionById = new GetTransactionById(transactionRepository);
         this.getTransactions = new GetTransactions(transactionRepository);
         this.getBalance = new GetBalance(transactionRepository);
         this.getCategoryTotals = new GetCategoryTotals(transactionRepository);

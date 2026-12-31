@@ -19,6 +19,21 @@ public class TransactionRepositoryImpl implements TransactionRepository {
     }
 
     @Override
+    public void update(Transaction transaction) {
+        transactionDao.update(transaction);
+    }
+
+    @Override
+    public boolean deleteById(long transactionId) {
+        return transactionDao.deleteById(transactionId);
+    }
+
+    @Override
+    public Transaction findById(long transactionId) {
+        return transactionDao.findById(transactionId);
+    }
+
+    @Override
     public List<Transaction> getAll() {
         return transactionDao.getAllNewestFirst();
     }

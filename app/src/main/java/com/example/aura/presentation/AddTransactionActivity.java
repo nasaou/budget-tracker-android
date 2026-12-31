@@ -23,12 +23,20 @@ import com.example.aura.AuraApplication;
 import com.example.aura.R;
 import com.example.aura.di.AppContainer;
 import com.example.aura.domain.model.Category;
+import com.example.aura.domain.model.Transaction;
 import com.example.aura.domain.model.TransactionType;
 import com.google.android.material.appbar.MaterialToolbar;
 
 import java.util.List;
 
+/**
+ * One form for both jobs: it adds a new transaction, and when it is started with
+ * {@link #EXTRA_TRANSACTION_ID} it opens the same form pre-filled and saves the edit
+ * to that existing row instead of adding another one.
+ */
 public class AddTransactionActivity extends AppCompatActivity {
+    public static final String EXTRA_TRANSACTION_ID = "extra_transaction_id";
+
     private AppContainer appContainer;
 
     private ScrollView scrollForm;
@@ -38,6 +46,12 @@ public class AddTransactionActivity extends AppCompatActivity {
     private Spinner categorySpinner;
     private TextView errorText;
     private View floatingNumpad;
+    private Button saveButton;
+
+    /** The row being edited, or null when this form is adding a new transaction. */
+    private Transaction editingTransaction;
+    /** Category to select on the next category load, used to pre-fill an edit. */
+    private Category pendingCategorySelection;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -65,8 +79,8 @@ public class AddTransactionActivity extends AppCompatActivity {
         categorySpinner = findViewById(R.id.spinner_category);
         errorText = findViewById(R.id.text_form_error);
         floatingNumpad = findViewById(R.id.card_floating_numpad);
+        saveButton = findViewById(R.id.btn_save);
 
-        Button saveButton = findViewById(R.id.btn_save);
         Button manageCategoriesButton = findViewById(R.id.btn_manage_categories_inline);
 
         setupFloatingNumpad();
@@ -77,6 +91,8 @@ public class AddTransactionActivity extends AppCompatActivity {
         });
 
         saveButton.setOnClickListener(v -> saveTransaction());
+
+        applyEditingState(toolbar);
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
@@ -97,8 +113,38 @@ public class AddTransactionActivity extends AppCompatActivity {
         loadCategories();
     }
 
+    /**
+     * Fills the form from the stored row when the screen was opened to edit one.
+     * A row that is gone (deleted from another screen) closes the form instead of
+     * showing an empty edit form.
+     */
+    private void applyEditingState(MaterialToolbar toolbar) {
+        long transactionId = getIntent().getLongExtra(EXTRA_TRANSACTION_ID, 0L);
+        if (transactionId <= 0L) {
+            return;
+        }
+
+        editingTransaction = appContainer.getTransactionById.execute(transactionId);
+        if (editingTransaction == null) {
+            finish();
+            return;
+        }
+
+        toolbar.setTitle(R.string.title_edit_transaction);
+        saveButton.setText(R.string.btn_update);
+
+        typeGroup.check(editingTransaction.getType() == TransactionType.INCOME
+                ? R.id.radio_income
+                : R.id.radio_expense);
+        setAmountText(amountForInput(editingTransaction.getAmount()));
+        labelInput.setText(editingTransaction.getLabel());
+        pendingCategorySelection = editingTransaction.getCategory();
+    }
+
     private void loadCategories() {
-        Category previousSelection = (Category) categorySpinner.getSelectedItem();
+        Category previousSelection = pendingCategorySelection != null
+                ? pendingCategorySelection
+                : (Category) categorySpinner.getSelectedItem();
         List<Category> categories = appContainer.getCategories.execute();
 
         ArrayAdapter<Category> categoryAdapter = new ArrayAdapter<>(
@@ -117,6 +163,15 @@ public class AddTransactionActivity extends AppCompatActivity {
                 }
             }
         }
+        // The pre-filled choice has been applied; later reloads follow what the user picked.
+        pendingCategorySelection = null;
+    }
+
+    private static String amountForInput(double amount) {
+        if (!Double.isInfinite(amount) && amount == Math.rint(amount)) {
+            return String.valueOf((long) amount);
+        }
+        return String.valueOf(amount);
     }
 
     private void setupFloatingNumpad() {
@@ -243,7 +298,28 @@ public class AddTransactionActivity extends AppCompatActivity {
         }
 
         errorText.setVisibility(View.GONE);
-        appContainer.addTransaction.execute(amount, labelText, category, type);
+
+        if (editingTransaction == null) {
+            appContainer.addTransaction.execute(amount, labelText, category, type);
+        } else {
+            // Keep the stored id and timestamp: the edit changes the row in place and does
+            // not move it in the list.
+            Transaction updated = new Transaction(
+                    editingTransaction.getId(),
+                    amount,
+                    labelText,
+                    category,
+                    type,
+                    editingTransaction.getTimestamp()
+            );
+            try {
+                appContainer.updateTransaction.execute(updated);
+            } catch (IllegalStateException e) {
+                // The row was deleted while this form was open.
+                showError(R.string.error_transaction_missing);
+                return;
+            }
+        }
         finish();
     }
 

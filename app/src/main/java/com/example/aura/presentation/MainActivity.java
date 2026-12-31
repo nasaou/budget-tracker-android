@@ -67,6 +67,8 @@ public class MainActivity extends AppCompatActivity {
         seeAllButton = findViewById(R.id.btn_see_all_transactions);
 
         recentAdapter = new TransactionAdapter();
+        // Recent rows open the same form, so a mistake can be fixed straight from the dashboard.
+        recentAdapter.setOnTransactionClickListener(this::openEditForm);
         recentRecyclerView.setLayoutManager(new LinearLayoutManager(this));
         recentRecyclerView.setAdapter(recentAdapter);
 
@@ -151,6 +153,12 @@ public class MainActivity extends AppCompatActivity {
             balanceContainer.setVisibility(View.GONE);
             loginContainer.setVisibility(View.VISIBLE);
         }
+    }
+
+    private void openEditForm(Transaction transaction) {
+        Intent intent = new Intent(this, AddTransactionActivity.class);
+        intent.putExtra(AddTransactionActivity.EXTRA_TRANSACTION_ID, transaction.getId());
+        startActivity(intent);
     }
 
     private void hideKeyboard() {

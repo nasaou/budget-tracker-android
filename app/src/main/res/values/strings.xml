@@ -21,6 +21,9 @@
     <string name="empty_recent_transactions">No transactions yet. Tap Add Transaction to start.</string>
 
     <string name="title_add_transaction">Add Transaction</string>
+    <string name="title_edit_transaction">Edit Transaction</string>
+    <string name="btn_update">Update</string>
+    <string name="error_transaction_missing">This transaction was deleted. Go back to the list.</string>
     <string name="label_amount">Amount</string>
     <string name="hint_amount">0.00</string>
     <string name="label_description">Label</string>
@@ -41,6 +44,11 @@
 
     <string name="title_transactions">Transactions</string>
     <string name="empty_transactions">No transactions yet.</string>
+    <string name="list_hint_edit_delete">Tap a transaction to edit it. Hold to delete.</string>
+    <string name="dialog_delete_title">Delete transaction?</string>
+    <string name="dialog_delete_message">\"%1$s\" will be removed. This can\'t be undone.</string>
+    <string name="dialog_delete_cancel">Cancel</string>
+    <string name="dialog_delete_confirm">Delete</string>
 
     <string name="title_summary">Expense Summary</string>
     <string name="summary_subtitle">Expenses per category</string>

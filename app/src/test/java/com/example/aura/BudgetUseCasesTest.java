@@ -8,7 +8,6 @@ import static org.junit.Assert.assertTrue;
 import com.example.aura.domain.model.Category;
 import com.example.aura.domain.model.Transaction;
 import com.example.aura.domain.model.TransactionType;
-import com.example.aura.domain.repository.TransactionRepository;
 import com.example.aura.domain.usecase.AddTransaction;
 import com.example.aura.domain.usecase.GetBalance;
 import com.example.aura.domain.usecase.GetCategoryTotals;
@@ -22,7 +21,7 @@ import java.util.List;
 import java.util.Map;
 
 public class BudgetUseCasesTest {
-    private FakeTransactionRepository repository;
+    private InMemoryTransactionRepository repository;
     private AddTransaction addTransaction;
     private GetTransactions getTransactions;
     private GetBalance getBalance;
@@ -30,7 +29,7 @@ public class BudgetUseCasesTest {
 
     @Before
     public void setUp() {
-        repository = new FakeTransactionRepository();
+        repository = new InMemoryTransactionRepository();
         addTransaction = new AddTransaction(repository);
         getTransactions = new GetTransactions(repository);
         getBalance = new GetBalance(repository);
@@ -90,27 +89,5 @@ public class BudgetUseCasesTest {
                 addTransaction.execute(-10.0, "Negative", Category.FOOD, TransactionType.EXPENSE));
         assertThrows(IllegalArgumentException.class, () ->
                 addTransaction.execute(10.0, "   ", Category.FOOD, TransactionType.EXPENSE));
-    }
-
-    private static class FakeTransactionRepository implements TransactionRepository {
-        private final List<Transaction> items = new ArrayList<>();
-        private long nextId = 1L;
-
-        @Override
-        public void add(Transaction transaction) {
-            items.add(new Transaction(
-                    transaction.getId() == 0L ? nextId++ : transaction.getId(),
-                    transaction.getAmount(),
-                    transaction.getLabel(),
-                    transaction.getCategory(),
-                    transaction.getType(),
-                    transaction.getTimestamp()
-            ));
-        }
-
-        @Override
-        public List<Transaction> getAll() {
-            return new ArrayList<>(items);
-        }
     }
 }

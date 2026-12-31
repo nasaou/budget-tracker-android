@@ -13,18 +13,7 @@ public class AddTransaction {
     }
 
     public void execute(double amount, String label, Category category, TransactionType type) {
-        if (Double.isNaN(amount) || Double.isInfinite(amount) || amount <= 0) {
-            throw new IllegalArgumentException("Amount must be greater than zero.");
-        }
-        if (label == null || label.trim().isEmpty()) {
-            throw new IllegalArgumentException("Label must not be empty.");
-        }
-        if (category == null) {
-            throw new IllegalArgumentException("Category must not be null.");
-        }
-        if (type == null) {
-            throw new IllegalArgumentException("Transaction type must not be null.");
-        }
+        TransactionValidator.validate(amount, label, category, type);
 
         Transaction transaction = new Transaction(
                 0L,
